@@ -1,0 +1,3423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Secreto Ao Vivo — Cadastro em Tempo Real & Sorteio Secreto</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & PALETA FESTIVA ELEGANTE
+       Tons quentes de creme/off-white, vermelho natalino/bordô, esmeralda e dourado
+       ========================================================================== */
+    :root {
+      --bg-page: #fffbf5;
+      --bg-card: #ffffff;
+      --bg-subtle: #fdf6ec;
+      --bg-muted: #f5efe6;
+
+      --primary: #b91c1c;
+      --primary-dark: #7f1d1d;
+      --primary-hover: #991b1b;
+      --primary-light: #fef2f2;
+      --primary-border: #fecaca;
+
+      --gold: #d97706;
+      --gold-bright: #f59e0b;
+      --gold-light: #fffbeb;
+      --gold-border: #fde68a;
+
+      --emerald: #059669;
+      --emerald-dark: #065f46;
+      --emerald-light: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --whatsapp: #16a34a;
+      --whatsapp-hover: #15803d;
+
+      --text-main: #1f2937;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+
+      --border-color: #eadfce;
+      --shadow-sm: 0 2px 6px rgba(120, 53, 15, 0.06);
+      --shadow-md: 0 8px 24px rgba(120, 53, 15, 0.09);
+      --shadow-lg: 0 18px 42px rgba(120, 53, 15, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 10% 6%, rgba(245, 158, 11, 0.12) 0%, transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(185, 28, 28, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(5, 150, 105, 0.07) 0%, transparent 45%);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. CANVAS DE CONFETES
+       ========================================================================== */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ==========================================================================
+       3. CONTAINER & CABEÇALHO FESTIVO
+       ========================================================================== */
+    .app-wrapper {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3.5rem;
+      flex: 1;
+    }
+
+    @media (min-width: 640px) {
+      .app-wrapper {
+        padding: 2rem 1.5rem 4rem;
+      }
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 1.65rem;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: linear-gradient(135deg, var(--gold-light), #fef3c7);
+      border: 1px solid var(--gold-border);
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 0.65rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-title {
+      font-size: clamp(1.7rem, 5vw, 2.35rem);
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      max-width: 560px;
+      margin: 0.45rem auto 0;
+    }
+
+    /* ==========================================================================
+       4. CARDS, BANNERS & ACORDEÕES
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 1.7rem;
+      }
+    }
+
+    .card.organizer-card {
+      border: 1.5px solid var(--gold-border);
+      background: linear-gradient(180deg, #fffdf9 0%, #ffffff 100%);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-box.red { background: var(--primary-light); color: var(--primary); }
+    .icon-box.gold { background: var(--gold-light); color: var(--gold); }
+    .icon-box.emerald { background: var(--emerald-light); color: var(--emerald); }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Banner do Evento na Sala ao Vivo */
+    .room-banner {
+      background: linear-gradient(135deg, #881337 0%, #b91c1c 58%, #c2410c 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1.45rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .room-banner::after {
+      content: "";
+      position: absolute;
+      right: -35px;
+      top: -35px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .room-banner-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+    }
+
+    .room-banner-title {
+      font-size: clamp(1.3rem, 4vw, 1.65rem);
+      font-weight: 800;
+      line-height: 1.22;
+    }
+
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .live-status-pill.open { color: var(--emerald-dark); }
+    .live-status-pill.locked { color: #b45309; }
+    .live-status-pill.drawn { color: var(--primary); }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .live-status-pill.open .pulse-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      animation: blinkDot 1.6s infinite;
+    }
+
+    .live-status-pill.locked .pulse-dot { background: var(--gold-bright); }
+    .live-status-pill.drawn .pulse-dot { background: var(--primary); }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .room-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .room-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .room-pill {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Acordeão */
+    .collapsible-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.15rem 0;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .chevron-icon {
+      width: 22px;
+      height: 22px;
+      color: var(--text-muted);
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .collapsible-trigger[aria-expanded="true"] .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .collapsible-content {
+      display: none;
+      padding-top: 1.05rem;
+      margin-top: 0.85rem;
+      border-top: 1px dashed var(--border-color);
+      animation: fadeSlideDown 0.24s ease;
+    }
+
+    .collapsible-content.open {
+      display: block;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. FORMULÁRIOS & INPUTS
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+      .form-grid.cols-3 { grid-template-columns: 1.35fr 1fr 1fr; }
+      .form-grid.guest-signup {
+        grid-template-columns: 1.1fr 1.3fr 0.7fr;
+      }
+      .form-grid.manual-add {
+        grid-template-columns: 1fr 1.25fr auto;
+        align-items: end;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .field-optional {
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+
+    .input.pin-input {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-align: center;
+    }
+
+    .textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.45;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       6. BOTÕES & BADGES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.48rem;
+      min-height: 44px;
+      padding: 0.65rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all var(--transition);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, var(--primary));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, var(--gold));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.24);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--gold), #b45309);
+      transform: translateY(-1px);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, var(--emerald));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      transform: translateY(-1px);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #22c55e, var(--whatsapp));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
+    }
+
+    .btn-whatsapp:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--whatsapp), var(--whatsapp-hover));
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-muted);
+      border-color: #d6c5ae;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-glass:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.4rem 0.82rem;
+      font-size: 0.83rem;
+    }
+
+    .btn-lg {
+      min-height: 52px;
+      padding: 0.85rem 1.5rem;
+      font-size: 1.03rem;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.24rem 0.68rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: var(--radius-full);
+    }
+
+    .badge-red { background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-gold { background: var(--gold-light); color: #92400e; border: 1px solid var(--gold-border); }
+    .badge-emerald { background: var(--emerald-light); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+
+    /* ==========================================================================
+       7. LISTA DE PARTICIPANTES AO VIVO
+       ========================================================================== */
+    .participant-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .participant-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.78rem 0.95rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .participant-item:hover {
+      border-color: #d6c3a9;
+      background: #ffffff;
+    }
+
+    .participant-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #ffffff;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .participant-details {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .participant-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .participant-name {
+      font-weight: 700;
+      font-size: 0.97rem;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .participant-hint {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.18rem;
+      word-break: break-word;
+    }
+
+    .participant-hint.empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .participant-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       8. RESTRIÇÕES & CONTROLES DO ORGANIZADOR
+       ========================================================================== */
+    .org-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .org-action-bar .btn {
+      flex: 1 1 auto;
+    }
+
+    .restriction-builder {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    @media (min-width: 640px) {
+      .restriction-builder {
+        grid-template-columns: 1fr auto 1fr auto;
+      }
+    }
+
+    .restriction-arrow {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-bottom: 0.65rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .restriction-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+
+    .restriction-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      padding: 0.36rem 0.72rem;
+      border-radius: var(--radius-full);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .restriction-tag button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 0.15rem;
+    }
+
+    /* ==========================================================================
+       9. ALERTAS, CÓDIGO DE REGRAS & ENVELOPE SECRETO
+       ========================================================================== */
+    .alert-box {
+      padding: 0.95rem 1.1rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.05rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      animation: fadeSlideDown 0.24s ease;
+    }
+
+    .alert-box.error { background: var(--primary-light); border: 1.5px solid var(--primary-border); color: var(--primary-dark); }
+    .alert-box.info { background: var(--gold-light); border: 1.5px solid var(--gold-border); color: #78350f; }
+    .alert-box.success { background: var(--emerald-light); border: 1.5px solid var(--emerald-border); color: var(--emerald-dark); }
+
+    .alert-box strong {
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .code-snippet {
+      background: #1f2937;
+      color: #f9fafb;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      margin: 0.65rem 0;
+      line-height: 1.45;
+    }
+
+    /* Envelope Secreto Interativo */
+    .secret-stage {
+      max-width: 520px;
+      margin: 0.5rem auto 1.25rem;
+    }
+
+    .envelope-card {
+      background: linear-gradient(155deg, #b91c1c 0%, #991b1b 55%, #7f1d1d 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(153, 27, 27, 0.28);
+      border: 2px solid rgba(253, 230, 138, 0.35);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 24px 55px rgba(153, 27, 27, 0.35);
+    }
+
+    .envelope-card::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1.5px dashed rgba(253, 230, 138, 0.45);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    .wax-seal {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 1.1rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fcd34d, #d97706);
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+      animation: pulseSeal 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseSeal {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .revealed-box {
+      background: #ffffff;
+      border: 2px solid var(--gold-border);
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: popReveal 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popReveal {
+      0% { opacity: 0; transform: scale(0.86) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .revealed-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+
+    .revealed-friend {
+      font-size: clamp(1.75rem, 6vw, 2.35rem);
+      font-weight: 800;
+      color: var(--primary);
+      background: linear-gradient(135deg, var(--primary-light), var(--gold-light));
+      border: 1.5px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 0.75rem 0 1.15rem;
+      word-break: break-word;
+    }
+
+    .revealed-hint-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      text-align: left;
+      margin-bottom: 1rem;
+    }
+
+    .revealed-hint-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Plano B (Links individuais) */
+    .planb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .planb-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      padding: 0.85rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    @media (min-width: 640px) {
+      .planb-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .planb-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       10. MODAIS CUSTOMIZADOS & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 470px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      animation: popReveal 0.24s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.16rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-body {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: calc(100% - 2rem);
+      max-width: 420px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1f2937;
+      color: #ffffff;
+      padding: 0.8rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.25s ease;
+    }
+
+    .toast.success { background: var(--emerald-dark); border: 1px solid #34d399; }
+    .toast.error { background: var(--primary-hover); border: 1px solid #fca5a5; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3.5px solid var(--gold-border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 0.85rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .app-footer {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Canvas para confetes festivos -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Notificações Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <main class="app-wrapper">
+    <!-- ======================================================================
+         CABEÇALHO PRINCIPAL
+         ====================================================================== -->
+    <header class="hero-header">
+      <div class="hero-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+        <span>Cadastro Ao Vivo &bull; Criptografia Ponta a Ponta</span>
+      </div>
+      <h1 class="hero-title">Amigo Secreto</h1>
+      <p id="hero-subtitle" class="hero-subtitle">
+        Crie uma sala ao vivo, envie o link no grupo para cada amigo se cadastrar com seu PIN secreto e realize o sorteio com privacidade total.
+      </p>
+    </header>
+
+    <!-- ======================================================================
+         TELA DE CARREGAMENTO DA SALA
+         ====================================================================== -->
+    <section id="loading-view" class="card hidden" style="text-align: center; padding: 2.5rem 1.5rem;">
+      <div class="spinner"></div>
+      <div class="card-title">Conectando à sala ao vivo...</div>
+      <p class="card-subtitle" style="margin-top: 0.3rem;">Sincronizando participantes e status do sorteio</p>
+    </section>
+
+    <!-- ======================================================================
+         MODO REVELAÇÃO DIRETA (PLANO B VIA #revelar=...)
+         ====================================================================== -->
+    <section id="direct-reveal-view" class="hidden" aria-label="Revelação Direta">
+      <div id="direct-reveal-area" class="secret-stage"></div>
+      <div style="text-align: center; margin-top: 1.25rem;">
+        <button type="button" id="btn-home-from-direct" class="btn btn-ghost btn-sm">
+          Criar uma nova sala de Amigo Secreto
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TELA 1: CRIAR NOVA SALA (CONFIGURAÇÃO DO ORGANIZADOR)
+         ====================================================================== -->
+    <section id="create-room-view">
+      <!-- Passo 1: Configuração Firebase -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-box gold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </span>
+            <div>
+              <div class="card-title">1. Conexão Firebase Realtime Database</div>
+              <div class="card-subtitle">Cole o trecho <code>firebaseConfig</code> do seu projeto (salvo apenas no seu navegador)</div>
+            </div>
+          </div>
+          <span id="firebase-parsed-badge" class="badge badge-gold">Aguardando config</span>
+        </div>
+
+        <div class="field-group" style="margin-bottom: 0.85rem;">
+          <label class="field-label" for="firebase-config-input">
+            <span>Trecho <code>firebaseConfig</code> do Console do Firebase <span style="color: var(--primary);">*</span></span>
+            <button type="button" id="btn-clear-saved-cfg" class="btn btn-ghost btn-sm hidden" style="min-height: 28px; padding: 0.15rem 0.5rem; font-size: 0.78rem;">
+              Limpar salvo
+            </button>
+          </label>
+          <textarea id="firebase-config-input" class="textarea" placeholder='Cole aqui o bloco copiado do Firebase Console, por exemplo:&#10;const firebaseConfig = {&#10;  apiKey: "AIzaSy...",&#10;  authDomain: "seu-projeto.firebaseapp.com",&#10;  databaseURL: "https://seu-projeto-default-rtdb.firebaseio.com",&#10;  projectId: "seu-projeto",&#10;  appId: "1:123456:web:abcdef"&#10;};'></textarea>
+        </div>
+
+        <div id="firebase-config-feedback" class="alert-box error hidden" role="alert"></div>
+
+        <!-- Acordeão de Ajuda Rápida Firebase -->
+        <button type="button" class="collapsible-trigger" id="toggle-firebase-help" aria-expanded="false" aria-controls="firebase-help-panel">
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary); display: inline-flex; align-items: center; gap: 0.4rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            Como pegar o firebaseConfig gratuito em 1 minuto?
+          </span>
+          <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <div id="firebase-help-panel" class="collapsible-content">
+          <ol style="padding-left: 1.2rem; font-size: 0.87rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.45rem;">
+            <li>Acesse <strong>console.firebase.google.com</strong> e crie um projeto gratuito.</li>
+            <li>No menu lateral, vá em <strong>Criação &rarr; Realtime Database</strong>, clique em <strong>Criar banco de dados</strong> e inicie em <strong>Modo de teste</strong> (para liberar leitura e gravação nas salas).</li>
+            <li>Clique na engrenagem (<strong>Configurações do projeto</strong>) &rarr; role até <strong>Seus aplicativos</strong> &rarr; clique no ícone <strong>Web (&lt;/&gt;)</strong>, registre um apelido e copie o objeto <code>firebaseConfig</code>.</li>
+            <li>Nota: Se você criou o Realtime Database depois de registrar o app Web, certifique-se de que a linha <code>databaseURL</code> aparece no trecho colado.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Passo 2: Dados da Sala e Senha do Organizador -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-box red">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </span>
+            <div>
+              <div class="card-title">2. Detalhes da Sala &amp; Senha do Organizador</div>
+              <div class="card-subtitle">Seus amigos entrarão automaticamente sem precisar configurar nada</div>
+            </div>
+          </div>
+        </div>
+
+        <form id="create-room-form" class="form-grid" novalidate>
+          <div class="form-grid cols-2">
+            <div class="field-group">
+              <label class="field-label" for="room-event-name">Nome do Evento / Grupo <span style="color: var(--primary);">*</span></label>
+              <input type="text" id="room-event-name" class="input" placeholder="Ex: Amigo Secreto da Família 2026" maxlength="80" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="room-admin-pass">Senha do Organizador <span style="color: var(--primary);">*</span></label>
+              <input type="password" id="room-admin-pass" class="input" placeholder="Crie uma senha para gerenciar" maxlength="40" required />
+            </div>
+          </div>
+
+          <div class="form-grid cols-2">
+            <div class="field-group">
+              <label class="field-label" for="room-event-date">Data da troca <span class="field-optional">(opcional)</span></label>
+              <input type="date" id="room-event-date" class="input" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="room-event-value">Valor sugerido <span class="field-optional">(opcional)</span></label>
+              <input type="text" id="room-event-value" class="input" placeholder="Ex: R$ 80,00" maxlength="40" />
+            </div>
+          </div>
+
+          <button type="submit" id="btn-create-room" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.4rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+            Criar Sala Ao Vivo e Gerar Link de Convite
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TELA 2: SALA AO VIVO (CONVIDADOS + PAINEL DO ORGANIZADOR)
+         ====================================================================== -->
+    <section id="live-room-view" class="hidden" aria-label="Sala Ao Vivo do Amigo Secreto">
+      <!-- Erro de Permissão Firebase (caso as regras ainda estejam bloqueadas) -->
+      <div id="firebase-permission-box" class="card hidden" style="border: 2px solid var(--primary-border);">
+        <h2 class="card-title" style="color: var(--primary); margin-bottom: 0.4rem;">Permissão Negada no Firebase Realtime Database</h2>
+        <p class="card-subtitle" style="margin-bottom: 0.75rem;">
+          O Firebase bloqueou o acesso à sala. No Console do Firebase, abra <strong>Realtime Database &rarr; Regras</strong> e publique a regra abaixo:
+        </p>
+        <pre class="code-snippet">{
+  "rules": {
+    "rooms": {
+      "$roomId": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}</pre>
+        <button type="button" onclick="window.location.reload()" class="btn btn-primary btn-sm">Tentar Novamente</button>
+      </div>
+
+      <!-- Banner Festivo do Evento -->
+      <div class="room-banner">
+        <div class="room-banner-top">
+          <h2 id="live-event-title" class="room-banner-title">Amigo Secreto</h2>
+          <span id="live-status-badge" class="live-status-pill open">
+            <span class="pulse-dot"></span>
+            <span id="live-status-text">Inscrições Abertas</span>
+          </span>
+        </div>
+
+        <div class="room-meta-row">
+          <div id="live-event-pills" class="room-pills"></div>
+          <div>
+            <button type="button" id="btn-unlock-organizer" class="btn btn-glass btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Sou o Organizador
+            </button>
+            <span id="organizer-unlocked-badge" class="badge badge-gold hidden">
+              ★ Modo Organizador Ativo
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           PAINEL DO ORGANIZADOR (VISÍVEL APENAS QUANDO AUTENTICADO)
+           ==================================================================== -->
+      <div id="organizer-panel" class="card organizer-card hidden">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-box gold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </span>
+            <div>
+              <div class="card-title">Painel do Organizador</div>
+              <div class="card-subtitle">Compartilhe o convite, gerencie participantes e realize o sorteio</div>
+            </div>
+          </div>
+          <button type="button" id="btn-lock-organizer-view" class="btn btn-ghost btn-sm" title="Ocultar painel do organizador">
+            Sair do modo admin
+          </button>
+        </div>
+
+        <!-- Barra de Convite e Controle de Status -->
+        <div class="org-action-bar">
+          <button type="button" id="btn-share-invite-wa" class="btn btn-whatsapp">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            Convidar no WhatsApp
+          </button>
+          <button type="button" id="btn-copy-invite-link" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar Link da Sala
+          </button>
+          <button type="button" id="btn-toggle-registrations" class="btn btn-gold">
+            Travar Inscrições
+          </button>
+        </div>
+
+        <!-- Controles Pré-Sorteio (Adicionar manual + Restrições + Sortear) -->
+        <div id="org-pre-draw-controls">
+          <!-- Adicionar Participante Manualmente (sem celular / sem PIN) -->
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+            <div style="font-size: 0.88rem; font-weight: 700; margin-bottom: 0.6rem; color: var(--text-main);">
+              Adicionar participante manualmente <span class="field-optional">(para familiares sem celular/PIN)</span>
+            </div>
+            <form id="org-manual-add-form" class="form-grid manual-add" novalidate>
+              <div class="field-group">
+                <label class="field-label" for="manual-name">Nome</label>
+                <input type="text" id="manual-name" class="input" placeholder="Ex: Vovó Helena" maxlength="50" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="manual-hint">Dica de presente <span class="field-optional">(opcional)</span></label>
+                <input type="text" id="manual-hint" class="input" placeholder="Ex: Lenço ou chocolate" maxlength="140" />
+              </div>
+              <button type="submit" class="btn btn-secondary">Adicionar</button>
+            </form>
+          </div>
+
+          <!-- Acordeão de Restrições ("Quem não tira quem") -->
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.9rem 1rem; margin-bottom: 1.1rem;">
+            <button type="button" class="collapsible-trigger" id="toggle-org-restrictions" aria-expanded="false" aria-controls="org-restrictions-panel">
+              <div class="card-title-group">
+                <span class="icon-box emerald" style="width: 32px; height: 32px;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                </span>
+                <div>
+                  <div style="font-size: 0.94rem; font-weight: 700;">
+                    Restrições — Quem não tira quem
+                    <span id="org-restriction-badge" class="badge badge-gold hidden" style="margin-left: 0.35rem;">0</span>
+                  </div>
+                  <div class="card-subtitle">Evite que casais ou familiares próximos tirem uns aos outros</div>
+                </div>
+              </div>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+
+            <div id="org-restrictions-panel" class="collapsible-content">
+              <div id="org-restrictions-min-msg" class="card-subtitle">
+                Aguarde pelo menos 2 participantes na lista para configurar restrições.
+              </div>
+              <div id="org-restrictions-builder-wrap" class="hidden">
+                <div class="restriction-builder">
+                  <div class="field-group">
+                    <label class="field-label" for="org-restrict-from">Participante</label>
+                    <select id="org-restrict-from" class="select"></select>
+                  </div>
+                  <div class="restriction-arrow">não tira</div>
+                  <div class="field-group">
+                    <label class="field-label" for="org-restrict-to">Outro participante</label>
+                    <select id="org-restrict-to" class="select"></select>
+                  </div>
+                  <button type="button" id="btn-org-add-restriction" class="btn btn-secondary">Bloquear</button>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="org-restrict-mutual" checked />
+                  <span>Bloqueio mútuo (ninguém tira o outro — ideal para casais)</span>
+                </label>
+                <div id="org-restriction-tags" class="restriction-tags"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnóstico de erro no sorteio -->
+          <div id="org-draw-error" class="alert-box error hidden" role="alert">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div>
+              <strong>Não foi possível concluir o sorteio</strong>
+              <span id="org-draw-error-text"></span>
+            </div>
+          </div>
+
+          <!-- Botão Principal: Realizar Sorteio -->
+          <button type="button" id="btn-org-run-draw" class="btn btn-primary btn-lg" style="width: 100%;">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            Realizar Sorteio Agora
+          </button>
+        </div>
+
+        <!-- Controles Pós-Sorteio (Plano B WhatsApp + Refazer Sorteio) -->
+        <div id="org-post-draw-controls" class="hidden">
+          <div class="alert-box success">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <div>
+              <strong>Sorteio concluído e criptografado!</strong>
+              Todos já podem abrir o próprio resultado abaixo digitando o PIN de 4 dígitos.
+            </div>
+          </div>
+
+          <!-- Plano B Colapsável (evita spoiler se o organizador também estiver participando) -->
+          <div style="background: var(--bg-page); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 0.9rem 1rem; margin-bottom: 1rem;">
+            <button type="button" class="collapsible-trigger" id="toggle-planb-panel" aria-expanded="false" aria-controls="planb-panel">
+              <div>
+                <div style="font-size: 0.94rem; font-weight: 700; color: var(--text-main);">
+                  Plano B: Links Diretos para WhatsApp (sem PIN)
+                </div>
+                <div class="card-subtitle">
+                  Use para participantes cadastrados manualmente ou se alguém esquecer o PIN
+                </div>
+              </div>
+              <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+
+            <div id="planb-panel" class="collapsible-content">
+              <div id="planb-links-container" class="planb-list"></div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+            <button type="button" id="btn-org-redraw" class="btn btn-secondary" style="flex: 1;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              Refazer Sorteio
+            </button>
+            <button type="button" id="btn-org-reopen-room" class="btn btn-danger-outline" style="flex: 1;">
+              Reabrir Inscrições (Cancelar Sorteio)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           ÁREA DO PARTICIPANTE: CADASTRO AO VIVO (QUANDO STATUS == 'open')
+           ==================================================================== -->
+      <div id="guest-signup-card" class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-box emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            </span>
+            <div>
+              <div class="card-title">Participar do Amigo Secreto</div>
+              <div class="card-subtitle">Cadastre seu nome, uma dica de presente e crie um PIN secreto de 4 números</div>
+            </div>
+          </div>
+        </div>
+
+        <form id="guest-signup-form" class="form-grid" novalidate>
+          <div class="form-grid guest-signup">
+            <div class="field-group">
+              <label class="field-label" for="guest-name">Seu Nome <span style="color: var(--primary);">*</span></label>
+              <input type="text" id="guest-name" class="input" placeholder="Ex: Lucas Pereira" maxlength="50" required />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="guest-hint">Dica de presente <span class="field-optional">(opcional)</span></label>
+              <input type="text" id="guest-hint" class="input" placeholder="Ex: Livros, café, camiseta M" maxlength="140" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="guest-pin">PIN (4 dígitos) <span style="color: var(--primary);">*</span></label>
+              <input type="password" id="guest-pin" class="input pin-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required />
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem;">
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: inline-flex; align-items: center; gap: 0.35rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--emerald);"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Guarde seu PIN: ele será usado para abrir seu resultado após o sorteio.
+            </span>
+            <button type="submit" id="btn-guest-submit" class="btn btn-primary">
+              Confirmar Meu Cadastro
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ====================================================================
+           ÁREA DE INSCRIÇÕES ENCERRADAS (QUANDO STATUS == 'locked')
+           ==================================================================== -->
+      <div id="guest-locked-card" class="card hidden" style="text-align: center; padding: 1.85rem 1.25rem;">
+        <div class="icon-box gold" style="width: 48px; height: 48px; margin: 0 auto 0.75rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <h3 class="card-title">Inscrições Encerradas</h3>
+        <p class="card-subtitle" style="max-width: 440px; margin: 0.35rem auto 0;">
+          O organizador travou a entrada de novos participantes e realizará o sorteio em instantes. Atualize ou aguarde nesta tela!
+        </p>
+      </div>
+
+      <!-- ====================================================================
+           ÁREA DE REVELAÇÃO SECRETA AO VIVO (QUANDO STATUS == 'drawn')
+           ==================================================================== -->
+      <div id="guest-reveal-card" class="card hidden">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-box red">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
+            </span>
+            <div>
+              <div class="card-title">Descubra Quem Você Tirou!</div>
+              <div class="card-subtitle">Selecione seu nome e informe o PIN de 4 dígitos que você criou no cadastro</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulário de Desbloqueio pelo PIN -->
+        <div id="pin-unlock-form-area">
+          <div class="form-grid cols-2" style="align-items: end; margin-bottom: 1rem;">
+            <div class="field-group">
+              <label class="field-label" for="reveal-select-participant">Quem é você?</label>
+              <select id="reveal-select-participant" class="select"></select>
+            </div>
+            <div class="field-group" id="reveal-pin-field-group">
+              <label class="field-label" for="reveal-pin-input">Seu PIN de 4 dígitos</label>
+              <input type="password" id="reveal-pin-input" class="input pin-input" inputmode="numeric" maxlength="4" placeholder="••••" />
+            </div>
+          </div>
+
+          <div id="reveal-manual-notice" class="alert-box info hidden">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <div>
+              <strong>Participante cadastrado manualmente</strong>
+              Este nome foi adicionado pelo organizador sem PIN. Peça ao organizador para enviar seu link direto pelo WhatsApp!
+            </div>
+          </div>
+
+          <div id="reveal-pin-error" class="alert-box error hidden" role="alert">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            <div>
+              <strong>Não foi possível abrir o envelope</strong>
+              <span id="reveal-pin-error-text"></span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-open-secret-envelope" class="btn btn-primary btn-lg" style="width: 100%;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Abrir Envelope Secreto
+          </button>
+        </div>
+
+        <!-- Resultado Descriptografado -->
+        <div id="pin-revealed-stage" class="secret-stage hidden"></div>
+      </div>
+
+      <!-- ====================================================================
+           LISTA DE PARTICIPANTES INSCRITOS AO VIVO
+           ==================================================================== -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="icon-box red">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </span>
+            <div>
+              <div class="card-title">Participantes na Sala</div>
+              <div class="card-subtitle">Lista sincronizada em tempo real com dicas de presente</div>
+            </div>
+          </div>
+          <span id="live-participant-count" class="badge badge-red">0 inscritos</span>
+        </div>
+
+        <div id="live-participants-container"></div>
+      </div>
+
+      <!-- Rodapé de navegação da sala -->
+      <div style="text-align: center; margin-top: 1.25rem;">
+        <button type="button" id="btn-create-another-room" class="btn btn-ghost btn-sm">
+          Criar uma nova sala de Amigo Secreto
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Criptografia ponta a ponta no navegador &bull; O resultado de cada participante só é aberto com seu PIN pessoal.
+  </footer>
+
+  <!-- ========================================================================
+       MODAL: AUTENTICAR ORGANIZADOR
+       ======================================================================== -->
+  <div id="modal-admin-login" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-admin-title">
+    <div class="modal-dialog">
+      <h2 id="modal-admin-title" class="modal-title">Acesso do Organizador</h2>
+      <p class="modal-body" style="margin-bottom: 0.9rem;">
+        Digite a senha definida na criação desta sala para liberar os controles de gerenciamento e sorteio.
+      </p>
+      <div class="field-group" style="margin-bottom: 1.25rem;">
+        <label class="field-label" for="admin-login-password">Senha do Organizador</label>
+        <input type="password" id="admin-login-password" class="input" placeholder="Digite a senha da sala" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-admin-login">Cancelar</button>
+        <button type="button" id="btn-confirm-admin-login" class="btn btn-primary">Desbloquear Painel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: EDITAR PARTICIPANTE (ORGANIZADOR)
+       ======================================================================== -->
+  <div id="modal-edit-participant" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+    <div class="modal-dialog">
+      <h2 id="modal-edit-title" class="modal-title">Editar Participante</h2>
+      <div class="form-grid" style="margin-bottom: 1.25rem;">
+        <div class="field-group">
+          <label class="field-label" for="edit-participant-name">Nome</label>
+          <input type="text" id="edit-participant-name" class="input" maxlength="50" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="edit-participant-hint">Dica de presente</label>
+          <input type="text" id="edit-participant-hint" class="input" maxlength="140" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-edit-participant">Cancelar</button>
+        <button type="button" id="btn-save-edit-participant" class="btn btn-primary">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CONFIRMAÇÃO GENÉRICA (SUBSTITUI window.confirm)
+       ======================================================================== -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-dialog">
+      <h2 id="modal-confirm-title" class="modal-title">Confirmar ação</h2>
+      <p id="modal-confirm-message" class="modal-body"></p>
+      <div class="modal-footer">
+        <button type="button" id="btn-confirm-cancel" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="btn-confirm-ok" class="btn btn-primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SCRIPT PRINCIPAL (FIREBASE SDK v10 MODULAR + WEB CRYPTO API + UI)
+       ======================================================================== -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      push,
+      update,
+      remove,
+      onValue,
+      off
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    /* ========================================================================
+       1. CONSTANTES & ESTADO GLOBAL DA APLICAÇÃO
+       ======================================================================== */
+    const STORAGE_CFG_KEY = "amigo_secreto_fb_config_v1";
+    const STORAGE_ADMIN_PREFIX = "amigo_secreto_admin_";
+    const STORAGE_PLANB_PREFIX = "amigo_secreto_planb_";
+    const STORAGE_MY_KEY_PREFIX = "amigo_secreto_mykey_";
+
+    const AVATAR_COLORS = [
+      "#b91c1c", "#d97706", "#059669", "#7c3aed",
+      "#db2777", "#2563eb", "#c2410c", "#0d9488"
+    ];
+
+    let firebaseApp = null;
+    let db = null;
+    let currentRoomRef = null;
+
+    let appState = {
+      roomId: null,
+      encodedCfg: null,
+      roomData: null, // { meta, participants, restrictions, assignments }
+      isOrganizer: false,
+      editingParticipantId: null,
+      confirmCallback: null
+    };
+
+    /* ========================================================================
+       2. UTILITÁRIOS GERAIS (BASE64 URL-SAFE, ESCAPE HTML, CLIPBOARD, HASH)
+       ======================================================================== */
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "?").trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2);
+      return parts[0][0] + parts[parts.length - 1][0];
+    }
+
+    function getAvatarColor(index) {
+      return AVATAR_COLORS[index % AVATAR_COLORS.length];
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return `${code}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function encodeUrlSafeObj(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeUrlSafeObj(token) {
+      let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4 !== 0) base64 += "=";
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    // Cópia compatível com iframes e navegadores móveis
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      if (window.crypto && window.crypto.subtle) {
+        const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      // Fallback simples caso aberto fora de contexto seguro (HTTP IP local)
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+    }
+
+    /* ========================================================================
+       3. CRIPTOGRAFIA PONTA A PONTA (WEB CRYPTO API: RSA-OAEP + PBKDF2 + AES-GCM)
+       ======================================================================== */
+    function hasWebCrypto() {
+      return Boolean(window.crypto && window.crypto.subtle);
+    }
+
+    async function derivePinAesKey(pin, saltBytes) {
+      const keyMaterial = await window.crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(pin),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      return window.crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: saltBytes,
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    /**
+     * Gera um par de chaves RSA-OAEP para o participante:
+     * - publicKey: exportada em SPKI Base64 (salva no Firebase para o organizador criptografar o sorteio)
+     * - encryptedPrivateKey: chave privada PKCS8 criptografada com o PIN de 4 dígitos via PBKDF2 + AES-GCM
+     */
+    async function generateParticipantCryptoBundle(pin) {
+      if (!hasWebCrypto()) {
+        throw new Error("Seu navegador exige HTTPS (como o GitHub Pages) para ativar a criptografia ponta a ponta.");
+      }
+
+      const keyPair = await window.crypto.subtle.generateKey(
+        {
+          name: "RSA-OAEP",
+          modulusLength: 2048,
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: "SHA-256"
+        },
+        true,
+        ["encrypt", "decrypt"]
+      );
+
+      const spkiBuffer = await window.crypto.subtle.exportKey("spki", keyPair.publicKey);
+      const pkcs8Buffer = await window.crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+
+      const salt = window.crypto.getRandomValues(new Uint8Array(16));
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const aesKey = await derivePinAesKey(pin, salt);
+
+      const encryptedPrivBuffer = await window.crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        aesKey,
+        pkcs8Buffer
+      );
+
+      return {
+        publicKey: arrayBufferToBase64(spkiBuffer),
+        encryptedPrivateKey: {
+          ciphertext: arrayBufferToBase64(encryptedPrivBuffer),
+          iv: arrayBufferToBase64(iv),
+          salt: arrayBufferToBase64(salt)
+        }
+      };
+    }
+
+    /**
+     * Organizador criptografa o objeto resultado com a chave pública RSA-OAEP do participante.
+     */
+    async function encryptAssignmentForParticipant(publicKeyBase64, secretObj) {
+      const spkiBuffer = base64ToArrayBuffer(publicKeyBase64);
+      const rsaPubKey = await window.crypto.subtle.importKey(
+        "spki",
+        spkiBuffer,
+        { name: "RSA-OAEP", hash: "SHA-256" },
+        false,
+        ["encrypt"]
+      );
+
+      const encodedPayload = new TextEncoder().encode(JSON.stringify(secretObj));
+      const encryptedBuffer = await window.crypto.subtle.encrypt(
+        { name: "RSA-OAEP" },
+        rsaPubKey,
+        encodedPayload
+      );
+
+      return arrayBufferToBase64(encryptedBuffer);
+    }
+
+    /**
+     * Participante usa seu PIN de 4 dígitos para descriptografar sua chave privada
+     * e, em seguida, descriptografar quem ele tirou no sorteio.
+     */
+    async function decryptAssignmentWithPin(pin, encryptedPrivateKeyObj, assignmentCipherBase64) {
+      if (!hasWebCrypto()) {
+        throw new Error("Criptografia indisponível neste endereço. Abra via HTTPS.");
+      }
+
+      const salt = new Uint8Array(base64ToArrayBuffer(encryptedPrivateKeyObj.salt));
+      const iv = new Uint8Array(base64ToArrayBuffer(encryptedPrivateKeyObj.iv));
+      const privCipherBuffer = base64ToArrayBuffer(encryptedPrivateKeyObj.ciphertext);
+
+      const aesKey = await derivePinAesKey(pin, salt);
+
+      let pkcs8Buffer;
+      try {
+        pkcs8Buffer = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv },
+          aesKey,
+          privCipherBuffer
+        );
+      } catch (err) {
+        throw new Error("PIN incorreto! Verifique os 4 dígitos e tente novamente.");
+      }
+
+      const rsaPrivKey = await window.crypto.subtle.importKey(
+        "pkcs8",
+        pkcs8Buffer,
+        { name: "RSA-OAEP", hash: "SHA-256" },
+        false,
+        ["decrypt"]
+      );
+
+      const assignmentBuffer = base64ToArrayBuffer(assignmentCipherBase64);
+      const decryptedBytes = await window.crypto.subtle.decrypt(
+        { name: "RSA-OAEP" },
+        rsaPrivKey,
+        assignmentBuffer
+      );
+
+      return JSON.parse(new TextDecoder().decode(decryptedBytes));
+    }
+
+    /* ========================================================================
+       4. PARSER DE CONFIGURAÇÃO FIREBASE & INICIALIZAÇÃO
+       ======================================================================== */
+    function parseFirebaseConfigSnippet(rawText) {
+      if (!rawText || !rawText.trim()) {
+        return { ok: false, error: "Cole o trecho firebaseConfig do seu projeto Firebase." };
+      }
+
+      const extracted = {};
+      const keys = [
+        "apiKey",
+        "authDomain",
+        "databaseURL",
+        "projectId",
+        "storageBucket",
+        "messagingSenderId",
+        "appId",
+        "measurementId"
+      ];
+
+      // Extrai pares chave: "valor" mesmo dentro de código JS com const/export/comentários
+      const regex = /["']?(apiKey|authDomain|databaseURL|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*["']([^"']+)["']/g;
+      let match;
+      while ((match = regex.exec(rawText)) !== null) {
+        extracted[match[1]] = match[2].trim();
+      }
+
+      // Caso o usuário tenha colado um JSON já parseado ou objeto compacto
+      if (Object.keys(extracted).length === 0) {
+        try {
+          const parsed = JSON.parse(rawText);
+          keys.forEach((k) => {
+            if (parsed[k]) extracted[k] = String(parsed[k]).trim();
+          });
+        } catch (e) {
+          // Ignora erro de JSON
+        }
+      }
+
+      if (!extracted.apiKey || !extracted.projectId) {
+        return {
+          ok: false,
+          error: "Não encontramos apiKey ou projectId no texto colado. Copie o bloco completo de firebaseConfig."
+        };
+      }
+
+      if (!extracted.databaseURL) {
+        return {
+          ok: false,
+          error: "Faltou o campo databaseURL! Crie o Realtime Database no Console do Firebase e copie o firebaseConfig atualizado (ou adicione a linha databaseURL)."
+        };
+      }
+
+      return { ok: true, config: extracted };
+    }
+
+    async function initFirebaseConnection(configObj) {
+      const existingApps = getApps();
+      for (const app of existingApps) {
+        await deleteApp(app);
+      }
+      firebaseApp = initializeApp(configObj);
+      db = getDatabase(firebaseApp);
+      return db;
+    }
+
+    /* ========================================================================
+       5. TOASTS, MODAIS & CONFETES
+       ======================================================================== */
+    function showToast(message, type = "default") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 3000);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function askConfirmation({ title, message, confirmText = "Confirmar", onConfirm }) {
+      document.getElementById("modal-confirm-title").textContent = title;
+      document.getElementById("modal-confirm-message").textContent = message;
+      document.getElementById("btn-confirm-ok").textContent = confirmText;
+      appState.confirmCallback = onConfirm;
+      openModal("modal-confirm");
+    }
+
+    const Confetti = (function () {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let rafId = null;
+      const COLORS = ["#dc2626", "#f59e0b", "#10b981", "#fbbf24", "#ef4444", "#b91c1c", "#34d399"];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function burst(count = 120) {
+        resize();
+        const ox = canvas.width * 0.5;
+        const oy = canvas.height * 0.38;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 11;
+          particles.push({
+            x: ox + (Math.random() - 0.5) * 80,
+            y: oy + (Math.random() - 0.5) * 40,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4,
+            size: 6 + Math.random() * 6,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 12,
+            shape: Math.random() > 0.35 ? "rect" : "circle",
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.007
+          });
+        }
+        if (!rafId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.985;
+          p.rotation += p.rotSpeed;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0 || p.y > canvas.height + 30) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          if (p.shape === "rect") {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      return { burst };
+    })();
+
+    /* ========================================================================
+       6. ALGORITMO DE SORTEIO COM BACKTRACKING ALEATORIZADO
+       ======================================================================== */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function diagnoseDrawConflict(participants, blockedMap) {
+      for (const p of participants) {
+        const allowed = participants.filter(
+          (other) => other.id !== p.id && !blockedMap.get(p.id).has(other.id)
+        );
+        if (allowed.length === 0) {
+          return `"${p.name}" está bloqueado(a) de tirar todos os outros participantes. Remova pelo menos uma restrição envolvendo ${p.name}.`;
+        }
+      }
+
+      const targetToGivers = new Map();
+      for (const p of participants) {
+        const allowed = participants.filter(
+          (other) => other.id !== p.id && !blockedMap.get(p.id).has(other.id)
+        );
+        if (allowed.length === 1) {
+          const target = allowed[0];
+          if (!targetToGivers.has(target.id)) targetToGivers.set(target.id, []);
+          targetToGivers.get(target.id).push(p.name);
+        }
+      }
+
+      for (const [targetId, givers] of targetToGivers.entries()) {
+        if (givers.length > 1) {
+          const targetName = participants.find((x) => x.id === targetId)?.name || "alguém";
+          return `Conflito: ${givers.join(" e ")} só têm "${targetName}" como opção válida, mas apenas uma pessoa pode tirá-lo(a).`;
+        }
+      }
+
+      return "As restrições atuais impedem fechar um ciclo válido onde todos tirem e sejam tirados. Remova uma restrição ou adicione mais participantes.";
+    }
+
+    function computeSecretSantaDraw(participants, restrictions) {
+      const n = participants.length;
+      if (n < 3) {
+        return {
+          ok: false,
+          error: "São necessários pelo menos 3 participantes na sala para realizar o sorteio."
+        };
+      }
+
+      const blockedMap = new Map();
+      for (const p of participants) blockedMap.set(p.id, new Set());
+      for (const r of restrictions) {
+        if (blockedMap.has(r.fromId)) blockedMap.get(r.fromId).add(r.toId);
+      }
+
+      const candidatesMap = new Map();
+      for (const p of participants) {
+        const allowed = participants
+          .filter((other) => other.id !== p.id && !blockedMap.get(p.id).has(other.id))
+          .map((other) => other.id);
+        if (allowed.length === 0) {
+          return { ok: false, error: diagnoseDrawConflict(participants, blockedMap) };
+        }
+        candidatesMap.set(p.id, allowed);
+      }
+
+      // Heurística MRV (quem tem menos opções escolhe primeiro)
+      const orderedGivers = shuffleArray(participants).sort(
+        (a, b) => candidatesMap.get(a.id).length - candidatesMap.get(b.id).length
+      );
+
+      const assignment = new Map();
+      const usedReceivers = new Set();
+      let steps = 0;
+
+      function backtrack(idx) {
+        if (idx === n) return true;
+        if (++steps > 120000) return false;
+
+        const giver = orderedGivers[idx];
+        const choices = shuffleArray(candidatesMap.get(giver.id));
+        for (const receiverId of choices) {
+          if (!usedReceivers.has(receiverId)) {
+            usedReceivers.add(receiverId);
+            assignment.set(giver.id, receiverId);
+            if (backtrack(idx + 1)) return true;
+            usedReceivers.delete(receiverId);
+            assignment.delete(giver.id);
+          }
+        }
+        return false;
+      }
+
+      if (!backtrack(0)) {
+        return { ok: false, error: diagnoseDrawConflict(participants, blockedMap) };
+      }
+
+      return {
+        ok: true,
+        pairs: participants.map((p) => ({
+          giverId: p.id,
+          receiverId: assignment.get(p.id)
+        }))
+      };
+    }
+
+    /* ========================================================================
+       7. EXTRAÇÃO DE ARRAYS DO SNAPSHOT FIREBASE
+       ======================================================================== */
+    function getParticipantsListFromRoom() {
+      const raw = appState.roomData?.participants || {};
+      return Object.entries(raw)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    }
+
+    function getRestrictionsListFromRoom() {
+      const raw = appState.roomData?.restrictions || {};
+      return Object.entries(raw).map(([id, val]) => ({ id, ...val }));
+    }
+
+    function buildRoomInviteUrl() {
+      const baseUrl = window.location.href.split("#")[0];
+      return `${baseUrl}#sala=${appState.roomId}&cfg=${appState.encodedCfg}`;
+    }
+
+    function buildDirectRevealUrl(giver, receiver, meta) {
+      const token = encodeUrlSafeObj({
+        g: giver.name,
+        r: receiver.name,
+        h: receiver.hint || "",
+        e: meta.eventName || "",
+        d: meta.eventDate ? formatDateBR(meta.eventDate) : "",
+        v: meta.eventValue || ""
+      });
+      const baseUrl = window.location.href.split("#")[0];
+      return `${baseUrl}#revelar=${token}`;
+    }
+
+    /* ========================================================================
+       8. RENDERIZAÇÃO DA SALA AO VIVO (CONVIDADOS + ORGANIZADOR)
+       ======================================================================== */
+    function renderLiveRoomUI() {
+      const room = appState.roomData;
+      if (!room || !room.meta) return;
+
+      const meta = room.meta;
+      const status = meta.status || "open"; // 'open' | 'locked' | 'drawn'
+      const participants = getParticipantsListFromRoom();
+      const restrictions = getRestrictionsListFromRoom();
+
+      // 1. Cabeçalho e Banner do Evento
+      document.getElementById("live-event-title").textContent = meta.eventName || "Amigo Secreto";
+      document.getElementById("hero-subtitle").textContent =
+        "Sala sincronizada ao vivo! Cadastre-se para participar ou revele seu amigo secreto após o sorteio.";
+
+      const statusBadge = document.getElementById("live-status-badge");
+      const statusText = document.getElementById("live-status-text");
+      statusBadge.className = `live-status-pill ${status}`;
+
+      if (status === "open") statusText.textContent = "Inscrições Abertas";
+      else if (status === "locked") statusText.textContent = "Inscrições Encerradas";
+      else statusText.textContent = "Sorteio Realizado";
+
+      const pills = [`<span class="room-pill">👥 ${participants.length} inscrito(s)</span>`];
+      if (meta.eventDate) {
+        pills.push(`<span class="room-pill">📅 ${escapeHtml(formatDateBR(meta.eventDate))}</span>`);
+      }
+      if (meta.eventValue) {
+        pills.push(`<span class="room-pill">🎁 Sugestão: ${escapeHtml(meta.eventValue)}</span>`);
+      }
+      document.getElementById("live-event-pills").innerHTML = pills.join("");
+
+      // 2. Autenticação Visual do Organizador
+      document.getElementById("btn-unlock-organizer").classList.toggle("hidden", appState.isOrganizer);
+      document.getElementById("organizer-unlocked-badge").classList.toggle("hidden", !appState.isOrganizer);
+      document.getElementById("organizer-panel").classList.toggle("hidden", !appState.isOrganizer);
+
+      // 3. Visibilidade das Áreas do Participante (Cadastro vs Travado vs Revelação)
+      document.getElementById("guest-signup-card").classList.toggle("hidden", status !== "open");
+      document.getElementById("guest-locked-card").classList.toggle("hidden", status !== "locked");
+      document.getElementById("guest-reveal-card").classList.toggle("hidden", status !== "drawn");
+
+      if (status === "drawn") {
+        renderRevealSelectOptions(participants);
+      } else {
+        // Reseta tela de revelação caso o organizador tenha reaberto a sala
+        document.getElementById("pin-unlock-form-area").classList.remove("hidden");
+        document.getElementById("pin-revealed-stage").classList.add("hidden");
+      }
+
+      // 4. Painel do Organizador (se autenticado)
+      if (appState.isOrganizer) {
+        renderOrganizerControls(status, participants, restrictions, meta);
+      }
+
+      // 5. Lista de Participantes Inscritos ao Vivo
+      renderLiveParticipantsList(participants, status);
+    }
+
+    function renderOrganizerControls(status, participants, restrictions, meta) {
+      const toggleRegBtn = document.getElementById("btn-toggle-registrations");
+      const preDrawDiv = document.getElementById("org-pre-draw-controls");
+      const postDrawDiv = document.getElementById("org-post-draw-controls");
+
+      if (status === "drawn") {
+        toggleRegBtn.classList.add("hidden");
+        preDrawDiv.classList.add("hidden");
+        postDrawDiv.classList.remove("hidden");
+        renderPlanBLinks(participants, meta);
+        return;
+      }
+
+      toggleRegBtn.classList.remove("hidden");
+      preDrawDiv.classList.remove("hidden");
+      postDrawDiv.classList.add("hidden");
+
+      if (status === "open") {
+        toggleRegBtn.textContent = "Travar Inscrições";
+        toggleRegBtn.className = "btn btn-gold";
+      } else {
+        toggleRegBtn.textContent = "Reabrir Inscrições";
+        toggleRegBtn.className = "btn btn-emerald";
+      }
+
+      // Restrições
+      const badge = document.getElementById("org-restriction-badge");
+      badge.textContent = restrictions.length;
+      badge.classList.toggle("hidden", restrictions.length === 0);
+
+      const minMsg = document.getElementById("org-restrictions-min-msg");
+      const builderWrap = document.getElementById("org-restrictions-builder-wrap");
+
+      if (participants.length < 2) {
+        minMsg.classList.remove("hidden");
+        builderWrap.classList.add("hidden");
+        return;
+      }
+
+      minMsg.classList.add("hidden");
+      builderWrap.classList.remove("hidden");
+
+      const fromSel = document.getElementById("org-restrict-from");
+      const toSel = document.getElementById("org-restrict-to");
+      const prevFrom = fromSel.value;
+      const prevTo = toSel.value;
+      const validIds = new Set(participants.map((p) => p.id));
+
+      const optsHtml = participants
+        .map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
+        .join("");
+
+      fromSel.innerHTML = optsHtml;
+      toSel.innerHTML = optsHtml;
+
+      if (validIds.has(prevFrom)) fromSel.value = prevFrom;
+      if (validIds.has(prevTo)) toSel.value = prevTo;
+      else if (participants.length > 1) toSel.value = participants[1].id;
+
+      // Tags de restrições ativas
+      const tagsWrap = document.getElementById("org-restriction-tags");
+      tagsWrap.innerHTML = "";
+      const nameById = new Map(participants.map((p) => [p.id, p.name]));
+
+      restrictions.forEach((r) => {
+        const fromName = nameById.get(r.fromId);
+        const toName = nameById.get(r.toId);
+        if (!fromName || !toName) return;
+
+        const tag = document.createElement("span");
+        tag.className = "restriction-tag";
+        tag.innerHTML = `
+          <span>${escapeHtml(fromName)} <strong>não tira</strong> ${escapeHtml(toName)}</span>
+          <button type="button" data-remove-restriction="${r.id}" aria-label="Remover restrição">&times;</button>
+        `;
+        tagsWrap.appendChild(tag);
+      });
+    }
+
+    function renderPlanBLinks(participants, meta) {
+      const container = document.getElementById("planb-links-container");
+      let savedPlanB = {};
+      try {
+        savedPlanB = JSON.parse(localStorage.getItem(STORAGE_PLANB_PREFIX + appState.roomId) || "{}");
+      } catch (e) {
+        savedPlanB = {};
+      }
+
+      const partById = new Map(participants.map((p) => [p.id, p]));
+      container.innerHTML = "";
+
+      participants.forEach((giver) => {
+        const receiverId = savedPlanB[giver.id];
+        const receiver = receiverId ? partById.get(receiverId) : null;
+
+        const row = document.createElement("div");
+        row.className = "planb-item";
+
+        if (!receiver) {
+          row.innerHTML = `
+            <div>
+              <strong>${escapeHtml(giver.name)}</strong>
+              <div class="card-subtitle">Link direto indisponível neste aparelho (sorteio feito em outro dispositivo)</div>
+            </div>
+          `;
+          container.appendChild(row);
+          return;
+        }
+
+        const directUrl = buildDirectRevealUrl(giver, receiver, meta);
+        const waText = encodeURIComponent(
+          `Olá, *${giver.name}*! 🎁\nAqui está o seu link secreto individual do *${meta.eventName || "Amigo Secreto"}*:\n${directUrl}`
+        );
+        const waUrl = `https://api.whatsapp.com/send?text=${waText}`;
+
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(giver.name)}</strong>
+            <div style="margin-top: 0.15rem;">
+              ${giver.hasPin
+                ? `<span class="badge badge-emerald">Tem PIN próprio</span>`
+                : `<span class="badge badge-gold">Manual (sem PIN — envie este link)</span>`}
+            </div>
+          </div>
+          <div class="planb-actions">
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
+              WhatsApp
+            </a>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-planb="${escapeHtml(directUrl)}">
+              Copiar Link
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderLiveParticipantsList(participants, status) {
+      const countBadge = document.getElementById("live-participant-count");
+      const container = document.getElementById("live-participants-container");
+
+      countBadge.textContent = participants.length === 1
+        ? "1 inscrito"
+        : `${participants.length} inscritos`;
+
+      if (participants.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 1.85rem 1rem; background: var(--bg-page); border: 1.5px dashed var(--border-color); border-radius: var(--radius-md); color: var(--text-muted);">
+            Ainda ninguém se cadastrou. Preencha seus dados acima ou compartilhe o link da sala!
+          </div>
+        `;
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "participant-list";
+
+      participants.forEach((p, idx) => {
+        const li = document.createElement("li");
+        li.className = "participant-item";
+
+        const hintHtml = p.hint && p.hint.trim()
+          ? `<div class="participant-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color: var(--gold);"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
+              <span>${escapeHtml(p.hint)}</span>
+            </div>`
+          : `<div class="participant-hint empty">Sem dica de presente</div>`;
+
+        const pinTag = p.hasPin
+          ? `<span class="badge badge-emerald" style="font-size: 0.72rem; padding: 0.14rem 0.52rem;">🔐 PIN ativo</span>`
+          : `<span class="badge badge-gold" style="font-size: 0.72rem; padding: 0.14rem 0.52rem;">Manual</span>`;
+
+        const adminActionsHtml = appState.isOrganizer && status !== "drawn"
+          ? `<div class="participant-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-org-edit="${p.id}">Editar</button>
+              <button type="button" class="btn btn-ghost btn-icon" data-org-remove="${p.id}" aria-label="Remover ${escapeHtml(p.name)}" style="color: var(--primary);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>`
+          : "";
+
+        li.innerHTML = `
+          <div class="participant-info">
+            <div class="avatar" style="background-color: ${getAvatarColor(idx)};">${escapeHtml(getInitials(p.name))}</div>
+            <div class="participant-details">
+              <div class="participant-name-row">
+                <span class="participant-name">${escapeHtml(p.name)}</span>
+                ${pinTag}
+              </div>
+              ${hintHtml}
+            </div>
+          </div>
+          ${adminActionsHtml}
+        `;
+        ul.appendChild(li);
+      });
+
+      container.innerHTML = "";
+      container.appendChild(ul);
+    }
+
+    function renderRevealSelectOptions(participants) {
+      const select = document.getElementById("reveal-select-participant");
+      const prevVal = select.value;
+
+      select.innerHTML = participants
+        .map((p) => `<option value="${p.id}">${escapeHtml(p.name)}</option>`)
+        .join("");
+
+      if (participants.some((p) => p.id === prevVal)) {
+        select.value = prevVal;
+      } else {
+        // Se o participante cadastrou neste aparelho, pré-seleciona o nome dele automaticamente!
+        const mySavedId = localStorage.getItem(STORAGE_MY_KEY_PREFIX + appState.roomId);
+        if (mySavedId && participants.some((p) => p.id === mySavedId)) {
+          select.value = mySavedId;
+        }
+      }
+
+      updateRevealPinFieldState();
+    }
+
+    function updateRevealPinFieldState() {
+      const select = document.getElementById("reveal-select-participant");
+      const selectedId = select.value;
+      const participant = appState.roomData?.participants?.[selectedId];
+      const hasPin = Boolean(participant?.hasPin);
+
+      document.getElementById("reveal-pin-field-group").classList.toggle("hidden", !hasPin);
+      document.getElementById("btn-open-secret-envelope").classList.toggle("hidden", !hasPin);
+      document.getElementById("reveal-manual-notice").classList.toggle("hidden", hasPin);
+      document.getElementById("reveal-pin-error").classList.add("hidden");
+    }
+
+    /* ========================================================================
+       9. REVELAÇÃO DIRETA SEM PIN (PLANO B VIA #revelar=...)
+       ======================================================================== */
+    function renderDirectRevealMode(data) {
+      document.getElementById("create-room-view").classList.add("hidden");
+      document.getElementById("live-room-view").classList.add("hidden");
+      document.getElementById("loading-view").classList.add("hidden");
+      document.getElementById("direct-reveal-view").classList.remove("hidden");
+
+      document.getElementById("hero-subtitle").textContent = data.e
+        ? `Convite secreto para: ${data.e}`
+        : "Você recebeu um envelope secreto do Amigo Secreto!";
+
+      const area = document.getElementById("direct-reveal-area");
+
+      function showClosed() {
+        area.innerHTML = `
+          <div class="envelope-card" id="direct-envelope-btn" role="button" tabindex="0">
+            <div class="wax-seal">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+            </div>
+            <div style="font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fde68a; font-weight: 700; margin-bottom: 0.35rem;">
+              Envelope Confidencial
+            </div>
+            <h2 style="font-size: 1.55rem; font-weight: 800; margin-bottom: 0.6rem;">
+              Olá, ${escapeHtml(data.g)}!
+            </h2>
+            <p style="font-size: 0.98rem; opacity: 0.94; max-width: 340px; margin: 0 auto 1.3rem;">
+              Toque para abrir seu envelope secreto e ver quem você tirou.
+            </p>
+            <span class="btn btn-gold" style="pointer-events: none;">Abrir Envelope Secreto</span>
+          </div>
+        `;
+
+        const btn = document.getElementById("direct-envelope-btn");
+        const openFn = () => {
+          Confetti.burst(130);
+          showOpened();
+        };
+        btn.addEventListener("click", openFn);
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openFn();
+          }
+        });
+      }
+
+      function showOpened() {
+        const hintHtml = data.h && data.h.trim()
+          ? `<div class="revealed-hint-card">
+              <div class="revealed-hint-title">Dica de presente de ${escapeHtml(data.r)}</div>
+              <div style="font-size: 0.98rem; font-weight: 500;">${escapeHtml(data.h)}</div>
+            </div>`
+          : `<div class="revealed-hint-card">
+              <div class="revealed-hint-title">Dica de presente</div>
+              <div style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">Nenhuma dica cadastrada.</div>
+            </div>`;
+
+        area.innerHTML = `
+          <div class="revealed-box">
+            <div class="revealed-label">Olá, ${escapeHtml(data.g)}! Seu amigo secreto é:</div>
+            <div class="revealed-friend">${escapeHtml(data.r)}</div>
+            ${hintHtml}
+            <button type="button" id="btn-close-direct-env" class="btn btn-secondary btn-sm">
+              Esconder resultado
+            </button>
+          </div>
+        `;
+        document.getElementById("btn-close-direct-env").addEventListener("click", showClosed);
+      }
+
+      showClosed();
+    }
+
+    /* ========================================================================
+       10. CONEXÃO À SALA VIA FIREBASE REALTIME DATABASE (onValue)
+       ======================================================================== */
+    async function connectToLiveRoom(roomId, encodedCfg) {
+      document.getElementById("create-room-view").classList.add("hidden");
+      document.getElementById("direct-reveal-view").classList.add("hidden");
+      document.getElementById("live-room-view").classList.add("hidden");
+      document.getElementById("loading-view").classList.remove("hidden");
+
+      try {
+        const configObj = decodeUrlSafeObj(encodedCfg);
+        await initFirebaseConnection(configObj);
+
+        appState.roomId = roomId;
+        appState.encodedCfg = encodedCfg;
+
+        // Verifica se este navegador possui sessão salva de organizador para esta sala
+        const savedAdminHash = localStorage.getItem(STORAGE_ADMIN_PREFIX + roomId);
+
+        if (currentRoomRef) {
+          off(currentRoomRef);
+        }
+
+        currentRoomRef = ref(db, `rooms/${roomId}`);
+        onValue(
+          currentRoomRef,
+          (snapshot) => {
+            document.getElementById("loading-view").classList.add("hidden");
+            document.getElementById("live-room-view").classList.remove("hidden");
+            document.getElementById("firebase-permission-box").classList.add("hidden");
+
+            const val = snapshot.val();
+            if (!val || !val.meta) {
+              showToast("Sala não encontrada ou foi removida.", "error");
+              resetToCreateRoomScreen();
+              return;
+            }
+
+            appState.roomData = val;
+            if (savedAdminHash && val.meta.adminPassHash === savedAdminHash) {
+              appState.isOrganizer = true;
+            }
+
+            renderLiveRoomUI();
+          },
+          (error) => {
+            document.getElementById("loading-view").classList.add("hidden");
+            document.getElementById("live-room-view").classList.remove("hidden");
+            console.error("Erro Firebase onValue:", error);
+            if (String(error.message || "").toLowerCase().includes("permission")) {
+              document.getElementById("firebase-permission-box").classList.remove("hidden");
+            } else {
+              showToast("Erro ao conectar ao Firebase: " + error.message, "error");
+            }
+          }
+        );
+      } catch (err) {
+        console.error(err);
+        document.getElementById("loading-view").classList.add("hidden");
+        showToast("Link da sala inválido ou configuração corrompida.", "error");
+        resetToCreateRoomScreen();
+      }
+    }
+
+    function resetToCreateRoomScreen() {
+      if (currentRoomRef) {
+        off(currentRoomRef);
+        currentRoomRef = null;
+      }
+      appState.roomId = null;
+      appState.encodedCfg = null;
+      appState.roomData = null;
+      appState.isOrganizer = false;
+
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.href.split("#")[0]);
+      } else {
+        window.location.hash = "";
+      }
+
+      document.getElementById("live-room-view").classList.add("hidden");
+      document.getElementById("direct-reveal-view").classList.add("hidden");
+      document.getElementById("loading-view").classList.add("hidden");
+      document.getElementById("create-room-view").classList.remove("hidden");
+      document.getElementById("hero-subtitle").textContent =
+        "Crie uma sala ao vivo, envie o link no grupo para cada amigo se cadastrar com seu PIN secreto e realize o sorteio com privacidade total.";
+    }
+
+    function routeFromUrlHash() {
+      const hash = window.location.hash || "";
+
+      // Rota 1: Revelação direta (Plano B sem PIN)
+      if (hash.startsWith("#revelar=")) {
+        const token = hash.slice("#revelar=".length).trim();
+        try {
+          const decoded = decodeUrlSafeObj(token);
+          if (decoded && decoded.g && decoded.r) {
+            renderDirectRevealMode(decoded);
+            return;
+          }
+        } catch (e) {
+          showToast("Link de revelação inválido.", "error");
+        }
+        resetToCreateRoomScreen();
+        return;
+      }
+
+      // Rota 2: Sala ao vivo (#sala=ROOM_ID&cfg=BASE64_CFG)
+      if (hash.startsWith("#sala=")) {
+        const params = new URLSearchParams(hash.slice(1));
+        const roomId = params.get("sala");
+        const cfg = params.get("cfg");
+        if (roomId && cfg) {
+          connectToLiveRoom(roomId, cfg);
+          return;
+        }
+      }
+
+      // Rota padrão: Criar nova sala
+      resetToCreateRoomScreen();
+    }
+
+    /* ========================================================================
+       11. EVENTOS E INTERAÇÕES DO USUÁRIO
+       ======================================================================== */
+    function bindAllEvents() {
+      // Acordeões
+      function setupAccordion(triggerId, panelId) {
+        const trig = document.getElementById(triggerId);
+        const panel = document.getElementById(panelId);
+        if (!trig || !panel) return;
+        trig.addEventListener("click", () => {
+          const open = trig.getAttribute("aria-expanded") === "true";
+          trig.setAttribute("aria-expanded", String(!open));
+          panel.classList.toggle("open", !open);
+        });
+      }
+      setupAccordion("toggle-firebase-help", "firebase-help-panel");
+      setupAccordion("toggle-org-restrictions", "org-restrictions-panel");
+      setupAccordion("toggle-planb-panel", "planb-panel");
+
+      // Carrega firebaseConfig salvo no localStorage
+      const cfgTextarea = document.getElementById("firebase-config-input");
+      const cfgBadge = document.getElementById("firebase-parsed-badge");
+      const cfgFeedback = document.getElementById("firebase-config-feedback");
+      const clearCfgBtn = document.getElementById("btn-clear-saved-cfg");
+
+      function evaluateFirebaseTextarea(saveIfValid = false) {
+        const parsed = parseFirebaseConfigSnippet(cfgTextarea.value);
+        if (!cfgTextarea.value.trim()) {
+          cfgBadge.textContent = "Aguardando config";
+          cfgBadge.className = "badge badge-gold";
+          cfgFeedback.classList.add("hidden");
+          return null;
+        }
+
+        if (!parsed.ok) {
+          cfgBadge.textContent = "Config incompleta";
+          cfgBadge.className = "badge badge-red";
+          cfgFeedback.innerHTML = `<div><strong>Atenção</strong><span>${escapeHtml(parsed.error)}</span></div>`;
+          cfgFeedback.classList.remove("hidden");
+          return null;
+        }
+
+        cfgBadge.textContent = `✓ Projeto: ${parsed.config.projectId}`;
+        cfgBadge.className = "badge badge-emerald";
+        cfgFeedback.classList.add("hidden");
+
+        if (saveIfValid) {
+          localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(parsed.config));
+          clearCfgBtn.classList.remove("hidden");
+        }
+        return parsed.config;
+      }
+
+      const savedCfgRaw = localStorage.getItem(STORAGE_CFG_KEY);
+      if (savedCfgRaw) {
+        try {
+          const savedObj = JSON.parse(savedCfgRaw);
+          cfgTextarea.value = JSON.stringify(savedObj, null, 2);
+          clearCfgBtn.classList.remove("hidden");
+          evaluateFirebaseTextarea(false);
+        } catch (e) {
+          // Ignora
+        }
+      }
+
+      cfgTextarea.addEventListener("input", () => evaluateFirebaseTextarea(true));
+
+      clearCfgBtn.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_CFG_KEY);
+        cfgTextarea.value = "";
+        clearCfgBtn.classList.add("hidden");
+        evaluateFirebaseTextarea(false);
+        showToast("Configuração removida do navegador.");
+      });
+
+      // Criar Sala Ao Vivo
+      document.getElementById("create-room-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const configObj = evaluateFirebaseTextarea(true);
+        if (!configObj) {
+          showToast("Cole um firebaseConfig válido com databaseURL.", "error");
+          cfgTextarea.focus();
+          return;
+        }
+
+        const eventName = document.getElementById("room-event-name").value.trim();
+        const adminPass = document.getElementById("room-admin-pass").value;
+        const eventDate = document.getElementById("room-event-date").value;
+        const eventValue = document.getElementById("room-event-value").value.trim();
+
+        if (!eventName) {
+          showToast("Informe o nome do evento ou grupo.", "error");
+          document.getElementById("room-event-name").focus();
+          return;
+        }
+
+        if (!adminPass || adminPass.length < 3) {
+          showToast("Crie uma senha de organizador (mínimo 3 caracteres).", "error");
+          document.getElementById("room-admin-pass").focus();
+          return;
+        }
+
+        const submitBtn = document.getElementById("btn-create-room");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Criando sala ao vivo...";
+
+        try {
+          await initFirebaseConnection(configObj);
+          const roomId = generateRoomCode();
+          const adminPassHash = await sha256Hex(adminPass);
+
+          const initialRoomPayload = {
+            meta: {
+              eventName,
+              eventDate,
+              eventValue,
+              adminPassHash,
+              status: "open",
+              createdAt: Date.now()
+            }
+          };
+
+          await set(ref(db, `rooms/${roomId}`), initialRoomPayload);
+
+          // Salva sessão de organizador no navegador do criador
+          localStorage.setItem(STORAGE_ADMIN_PREFIX + roomId, adminPassHash);
+          appState.isOrganizer = true;
+
+          const encodedCfg = encodeUrlSafeObj(configObj);
+          const newHash = `#sala=${roomId}&cfg=${encodedCfg}`;
+
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", newHash);
+          } else {
+            window.location.hash = newHash;
+          }
+
+          showToast("Sala criada com sucesso! Convide seus amigos.", "success");
+          connectToLiveRoom(roomId, encodedCfg);
+        } catch (err) {
+          console.error("Erro ao criar sala:", err);
+          if (String(err.message || "").toLowerCase().includes("permission")) {
+            showToast("Permissão negada no Firebase! Libere as regras do Realtime Database.", "error");
+          } else {
+            showToast("Erro ao criar sala: " + err.message, "error");
+          }
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+            Criar Sala Ao Vivo e Gerar Link de Convite
+          `;
+        }
+      });
+
+      // Cadastro do Convidado ao Vivo (com Web Crypto API)
+      document.getElementById("guest-signup-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!db || !appState.roomId) return;
+
+        const nameInput = document.getElementById("guest-name");
+        const hintInput = document.getElementById("guest-hint");
+        const pinInput = document.getElementById("guest-pin");
+
+        const name = nameInput.value.trim();
+        const hint = hintInput.value.trim();
+        const pin = pinInput.value.trim();
+
+        if (!name) {
+          showToast("Digite o seu nome para participar.", "error");
+          nameInput.focus();
+          return;
+        }
+
+        if (!/^\d{4}$/.test(pin)) {
+          showToast("Crie um PIN numérico de exatamente 4 dígitos (ex: 1234).", "error");
+          pinInput.focus();
+          return;
+        }
+
+        const existingParticipants = getParticipantsListFromRoom();
+        const duplicate = existingParticipants.some(
+          (p) => p.name.toLowerCase() === name.toLowerCase()
+        );
+        if (duplicate) {
+          showToast(`Já existe alguém inscrito como "${name}". Adicione seu sobrenome!`, "error");
+          nameInput.focus();
+          return;
+        }
+
+        const btn = document.getElementById("btn-guest-submit");
+        btn.disabled = true;
+        btn.textContent = "Gerando chaves secretas...";
+
+        try {
+          const cryptoBundle = await generateParticipantCryptoBundle(pin);
+          const newPartRef = push(ref(db, `rooms/${appState.roomId}/participants`));
+
+          await set(newPartRef, {
+            name,
+            hint,
+            hasPin: true,
+            publicKey: cryptoBundle.publicKey,
+            encryptedPrivateKey: cryptoBundle.encryptedPrivateKey,
+            createdAt: Date.now()
+          });
+
+          // Guarda o ID do participante localmente para facilitar a seleção na hora da revelação
+          localStorage.setItem(STORAGE_MY_KEY_PREFIX + appState.roomId, newPartRef.key);
+
+          nameInput.value = "";
+          hintInput.value = "";
+          pinInput.value = "";
+
+          Confetti.burst(75);
+          showToast(`Cadastro confirmado, ${name}! Guarde seu PIN de 4 dígitos.`, "success");
+        } catch (err) {
+          console.error("Erro no cadastro:", err);
+          showToast(err.message || "Não foi possível concluir seu cadastro.", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Confirmar Meu Cadastro";
+        }
+      });
+
+      // Botão "Sou o Organizador" & Login Modal
+      document.getElementById("btn-unlock-organizer").addEventListener("click", () => {
+        document.getElementById("admin-login-password").value = "";
+        openModal("modal-admin-login");
+        setTimeout(() => document.getElementById("admin-login-password").focus(), 60);
+      });
+
+      document.getElementById("btn-confirm-admin-login").addEventListener("click", async () => {
+        const pass = document.getElementById("admin-login-password").value;
+        if (!pass || !appState.roomData?.meta?.adminPassHash) return;
+
+        const hash = await sha256Hex(pass);
+        if (hash === appState.roomData.meta.adminPassHash) {
+          localStorage.setItem(STORAGE_ADMIN_PREFIX + appState.roomId, hash);
+          appState.isOrganizer = true;
+          closeModal("modal-admin-login");
+          renderLiveRoomUI();
+          showToast("Painel do Organizador desbloqueado!", "success");
+        } else {
+          showToast("Senha do organizador incorreta.", "error");
+        }
+      });
+
+      document.getElementById("btn-lock-organizer-view").addEventListener("click", () => {
+        appState.isOrganizer = false;
+        renderLiveRoomUI();
+        showToast("Modo organizador ocultado.");
+      });
+
+      // Compartilhar Link de Convite (WhatsApp e Copiar)
+      document.getElementById("btn-copy-invite-link").addEventListener("click", () => {
+        const url = buildRoomInviteUrl();
+        if (copyTextToClipboard(url)) {
+          showToast("Link de convite da sala copiado!", "success");
+        } else {
+          showToast("Não foi possível copiar automaticamente.", "error");
+        }
+      });
+
+      document.getElementById("btn-share-invite-wa").addEventListener("click", () => {
+        const url = buildRoomInviteUrl();
+        const meta = appState.roomData?.meta || {};
+        const lines = [
+          `🎁 *${meta.eventName || "Amigo Secreto"}* — Inscrições Abertas!`,
+          `Entre no link abaixo para cadastrar seu nome, dica de presente e criar seu PIN secreto de 4 dígitos:`
+        ];
+        if (meta.eventDate) lines.push(`📅 *Data da troca:* ${formatDateBR(meta.eventDate)}`);
+        if (meta.eventValue) lines.push(`💰 *Valor sugerido:* ${meta.eventValue}`);
+        lines.push("");
+        lines.push(url);
+
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+      });
+
+      // Travar / Reabrir Inscrições
+      document.getElementById("btn-toggle-registrations").addEventListener("click", async () => {
+        if (!db || !appState.roomId || !appState.roomData?.meta) return;
+        const currentStatus = appState.roomData.meta.status;
+        const nextStatus = currentStatus === "open" ? "locked" : "open";
+
+        try {
+          await update(ref(db, `rooms/${appState.roomId}/meta`), { status: nextStatus });
+          showToast(
+            nextStatus === "locked" ? "Inscrições encerradas!" : "Inscrições reabertas!",
+            "success"
+          );
+        } catch (err) {
+          showToast("Erro ao atualizar status: " + err.message, "error");
+        }
+      });
+
+      // Organizador: Adicionar participante manualmente (sem PIN)
+      document.getElementById("org-manual-add-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!db || !appState.roomId) return;
+
+        const nameInput = document.getElementById("manual-name");
+        const hintInput = document.getElementById("manual-hint");
+        const name = nameInput.value.trim();
+        const hint = hintInput.value.trim();
+
+        if (!name) {
+          showToast("Informe o nome do participante.", "error");
+          return;
+        }
+
+        const existing = getParticipantsListFromRoom();
+        if (existing.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+          showToast(`"${name}" já está na lista.`, "error");
+          return;
+        }
+
+        try {
+          const newRef = push(ref(db, `rooms/${appState.roomId}/participants`));
+          await set(newRef, {
+            name,
+            hint,
+            hasPin: false,
+            createdAt: Date.now()
+          });
+          nameInput.value = "";
+          hintInput.value = "";
+          showToast(`${name} adicionado(a) manualmente!`, "success");
+        } catch (err) {
+          showToast("Erro ao adicionar: " + err.message, "error");
+        }
+      });
+
+      // Organizador: Editar ou Remover participante na lista ao vivo
+      document.getElementById("live-participants-container").addEventListener("click", (e) => {
+        const editBtn = e.target.closest("button[data-org-edit]");
+        if (editBtn) {
+          const id = editBtn.getAttribute("data-org-edit");
+          const part = appState.roomData?.participants?.[id];
+          if (!part) return;
+          appState.editingParticipantId = id;
+          document.getElementById("edit-participant-name").value = part.name || "";
+          document.getElementById("edit-participant-hint").value = part.hint || "";
+          openModal("modal-edit-participant");
+          return;
+        }
+
+        const delBtn = e.target.closest("button[data-org-remove]");
+        if (delBtn) {
+          const id = delBtn.getAttribute("data-org-remove");
+          const part = appState.roomData?.participants?.[id];
+          if (!part) return;
+
+          askConfirmation({
+            title: `Remover ${part.name}?`,
+            message: "Este participante será removido da sala ao vivo.",
+            confirmText: "Remover",
+            onConfirm: async () => {
+              try {
+                await remove(ref(db, `rooms/${appState.roomId}/participants/${id}`));
+                // Remove também restrições ligadas a esse participante
+                const restrictions = getRestrictionsListFromRoom();
+                for (const r of restrictions) {
+                  if (r.fromId === id || r.toId === id) {
+                    await remove(ref(db, `rooms/${appState.roomId}/restrictions/${r.id}`));
+                  }
+                }
+                showToast(`${part.name} removido(a).`);
+              } catch (err) {
+                showToast("Erro ao remover: " + err.message, "error");
+              }
+            }
+          });
+        }
+      });
+
+      document.getElementById("btn-save-edit-participant").addEventListener("click", async () => {
+        const id = appState.editingParticipantId;
+        if (!id || !db || !appState.roomId) return;
+
+        const newName = document.getElementById("edit-participant-name").value.trim();
+        const newHint = document.getElementById("edit-participant-hint").value.trim();
+
+        if (!newName) {
+          showToast("O nome não pode ficar vazio.", "error");
+          return;
+        }
+
+        try {
+          await update(ref(db, `rooms/${appState.roomId}/participants/${id}`), {
+            name: newName,
+            hint: newHint
+          });
+          closeModal("modal-edit-participant");
+          showToast("Participante atualizado!", "success");
+        } catch (err) {
+          showToast("Erro ao salvar: " + err.message, "error");
+        }
+      });
+
+      // Organizador: Adicionar e Remover Restrições
+      document.getElementById("btn-org-add-restriction").addEventListener("click", async () => {
+        if (!db || !appState.roomId) return;
+        const fromId = document.getElementById("org-restrict-from").value;
+        const toId = document.getElementById("org-restrict-to").value;
+        const mutual = document.getElementById("org-restrict-mutual").checked;
+
+        if (!fromId || !toId || fromId === toId) {
+          showToast("Escolha duas pessoas diferentes.", "error");
+          return;
+        }
+
+        const existing = getRestrictionsListFromRoom();
+        const addSingle = async (a, b) => {
+          if (!existing.some((r) => r.fromId === a && r.toId === b)) {
+            await set(push(ref(db, `rooms/${appState.roomId}/restrictions`)), {
+              fromId: a,
+              toId: b
+            });
+            return true;
+          }
+          return false;
+        };
+
+        try {
+          const r1 = await addSingle(fromId, toId);
+          const r2 = mutual ? await addSingle(toId, fromId) : false;
+          if (!r1 && !r2) {
+            showToast("Essa restrição já existe.", "error");
+          } else {
+            showToast("Restrição salva na sala!", "success");
+          }
+        } catch (err) {
+          showToast("Erro ao salvar restrição: " + err.message, "error");
+        }
+      });
+
+      document.getElementById("org-restriction-tags").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-remove-restriction]");
+        if (!btn || !db || !appState.roomId) return;
+        const rId = btn.getAttribute("data-remove-restriction");
+        try {
+          await remove(ref(db, `rooms/${appState.roomId}/restrictions/${rId}`));
+          showToast("Restrição removida.");
+        } catch (err) {
+          showToast("Erro ao remover: " + err.message, "error");
+        }
+      });
+
+      // Função de Execução do Sorteio + Criptografia Ponta a Ponta
+      async function executeLiveRoomDraw() {
+        const errorBox = document.getElementById("org-draw-error");
+        const errorText = document.getElementById("org-draw-error-text");
+        errorBox.classList.add("hidden");
+
+        const participants = getParticipantsListFromRoom();
+        const restrictions = getRestrictionsListFromRoom();
+        const result = computeSecretSantaDraw(participants, restrictions);
+
+        if (!result.ok) {
+          errorText.textContent = result.error;
+          errorBox.classList.remove("hidden");
+          return false;
+        }
+
+        const partById = new Map(participants.map((p) => [p.id, p]));
+        const encryptedAssignments = {};
+        const planBMap = {};
+
+        for (const pair of result.pairs) {
+          const giver = partById.get(pair.giverId);
+          const receiver = partById.get(pair.receiverId);
+          planBMap[giver.id] = receiver.id;
+
+          if (giver.hasPin && giver.publicKey) {
+            const secretPayload = {
+              giverId: giver.id,
+              giverName: giver.name,
+              receiverId: receiver.id,
+              receiverName: receiver.name,
+              receiverHint: receiver.hint || ""
+            };
+            const cipherBase64 = await encryptAssignmentForParticipant(giver.publicKey, secretPayload);
+            encryptedAssignments[giver.id] = {
+              mode: "rsa",
+              cipher: cipherBase64
+            };
+          } else {
+            // Participante manual sem chave pública
+            encryptedAssignments[giver.id] = {
+              mode: "manual"
+            };
+          }
+        }
+
+        // Salva Plano B apenas no localStorage do organizador
+        localStorage.setItem(STORAGE_PLANB_PREFIX + appState.roomId, JSON.stringify(planBMap));
+
+        // Grava os resultados criptografados e atualiza status da sala para 'drawn'
+        await update(ref(db, `rooms/${appState.roomId}`), {
+          assignments: encryptedAssignments,
+          "meta/status": "drawn",
+          "meta/drawnAt": Date.now()
+        });
+
+        Confetti.burst(140);
+        showToast("Sorteio realizado e criptografado com sucesso!", "success");
+        return true;
+      }
+
+      document.getElementById("btn-org-run-draw").addEventListener("click", async () => {
+        const btn = document.getElementById("btn-org-run-draw");
+        btn.disabled = true;
+        btn.textContent = "Sorteando e criptografando...";
+        try {
+          await executeLiveRoomDraw();
+        } catch (err) {
+          console.error(err);
+          showToast("Erro ao realizar sorteio: " + err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            Realizar Sorteio Agora
+          `;
+        }
+      });
+
+      // Organizador: Refazer Sorteio ou Reabrir Sala
+      document.getElementById("btn-org-redraw").addEventListener("click", () => {
+        askConfirmation({
+          title: "Refazer o sorteio?",
+          message: "Novos pares secretos serão sorteados e criptografados para todos os participantes.",
+          confirmText: "Refazer Sorteio",
+          onConfirm: async () => {
+            try {
+              await executeLiveRoomDraw();
+            } catch (err) {
+              showToast("Erro ao refazer: " + err.message, "error");
+            }
+          }
+        });
+      });
+
+      document.getElementById("btn-org-reopen-room").addEventListener("click", () => {
+        askConfirmation({
+          title: "Reabrir inscrições e cancelar sorteio atual?",
+          message: "Os resultados atuais serão apagados para que novos participantes possam entrar.",
+          confirmText: "Reabrir Sala",
+          onConfirm: async () => {
+            try {
+              localStorage.removeItem(STORAGE_PLANB_PREFIX + appState.roomId);
+              await update(ref(db, `rooms/${appState.roomId}`), {
+                assignments: null,
+                "meta/status": "open"
+              });
+              showToast("Inscrições reabertas!", "success");
+            } catch (err) {
+              showToast("Erro ao reabrir: " + err.message, "error");
+            }
+          }
+        });
+      });
+
+      // Copiar link Plano B
+      document.getElementById("planb-links-container").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-copy-planb]");
+        if (!btn) return;
+        const link = btn.getAttribute("data-copy-planb");
+        if (copyTextToClipboard(link)) {
+          showToast("Link direto copiado!", "success");
+        }
+      });
+
+      // Revelação Secreta com PIN (Após Sorteio)
+      document.getElementById("reveal-select-participant").addEventListener("change", updateRevealPinFieldState);
+
+      document.getElementById("btn-open-secret-envelope").addEventListener("click", async () => {
+        const selectedId = document.getElementById("reveal-select-participant").value;
+        const pin = document.getElementById("reveal-pin-input").value.trim();
+        const errBox = document.getElementById("reveal-pin-error");
+        const errText = document.getElementById("reveal-pin-error-text");
+        errBox.classList.add("hidden");
+
+        if (!/^\d{4}$/.test(pin)) {
+          errText.textContent = "Digite o seu PIN de 4 dígitos numéricos.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const participant = appState.roomData?.participants?.[selectedId];
+        const assignment = appState.roomData?.assignments?.[selectedId];
+
+        if (!participant || !participant.encryptedPrivateKey || !assignment || !assignment.cipher) {
+          errText.textContent = "Dados criptografados não encontrados para este participante.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const btn = document.getElementById("btn-open-secret-envelope");
+        btn.disabled = true;
+        btn.textContent = "Descriptografando envelope...";
+
+        try {
+          const decrypted = await decryptAssignmentWithPin(
+            pin,
+            participant.encryptedPrivateKey,
+            assignment.cipher
+          );
+
+          document.getElementById("reveal-pin-input").value = "";
+          document.getElementById("pin-unlock-form-area").classList.add("hidden");
+
+          const stage = document.getElementById("pin-revealed-stage");
+          const hintHtml = decrypted.receiverHint && decrypted.receiverHint.trim()
+            ? `<div class="revealed-hint-card">
+                <div class="revealed-hint-title">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--gold);"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line></svg>
+                  Dica de presente de ${escapeHtml(decrypted.receiverName)}
+                </div>
+                <div style="font-size: 0.98rem; font-weight: 500; color: var(--text-main);">
+                  ${escapeHtml(decrypted.receiverHint)}
+                </div>
+              </div>`
+            : `<div class="revealed-hint-card">
+                <div class="revealed-hint-title">Dica de presente</div>
+                <div style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">
+                  ${escapeHtml(decrypted.receiverName)} não deixou dica cadastrada.
+                </div>
+              </div>`;
+
+          stage.innerHTML = `
+            <div class="revealed-box">
+              <div class="revealed-label">Olá, ${escapeHtml(decrypted.giverName)}! Você tirou:</div>
+              <div class="revealed-friend">${escapeHtml(decrypted.receiverName)}</div>
+              ${hintHtml}
+              <button type="button" id="btn-hide-pin-result" class="btn btn-secondary btn-sm">
+                Esconder resultado (bloquear tela)
+              </button>
+            </div>
+          `;
+          stage.classList.remove("hidden");
+          Confetti.burst(135);
+
+          document.getElementById("btn-hide-pin-result").addEventListener("click", () => {
+            stage.classList.add("hidden");
+            stage.innerHTML = "";
+            document.getElementById("pin-unlock-form-area").classList.remove("hidden");
+          });
+        } catch (err) {
+          errText.textContent = err.message || "PIN incorreto!";
+          errBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            Abrir Envelope Secreto
+          `;
+        }
+      });
+
+      // Navegação para criar nova sala
+      document.getElementById("btn-create-another-room").addEventListener("click", () => {
+        askConfirmation({
+          title: "Sair desta sala e criar uma nova?",
+          message: "Você poderá voltar a esta sala a qualquer momento usando o link de convite.",
+          confirmText: "Ir para Criação de Sala",
+          onConfirm: resetToCreateRoomScreen
+        });
+      });
+
+      document.getElementById("btn-home-from-direct").addEventListener("click", resetToCreateRoomScreen);
+
+      // Fechar modais
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+      });
+
+      document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+        appState.confirmCallback = null;
+        closeModal("modal-confirm");
+      });
+
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        const cb = appState.confirmCallback;
+        appState.confirmCallback = null;
+        closeModal("modal-confirm");
+        if (typeof cb === "function") cb();
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      window.addEventListener("hashchange", routeFromUrlHash);
+    }
+
+    /* ========================================================================
+       12. INICIALIZAÇÃO
+       ======================================================================== */
+    bindAllEvents();
+    routeFromUrlHash();
+  </script>
+</body>
+</html>
